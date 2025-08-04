@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Discussões da Comunidade
+    url: https://github.com/ccmelvin/chatbot-portugues-bedrock/discussions
+    about: Para discussões gerais, ideias e feedback da comunidade
+  - name: 🔒 Vulnerabilidade de Segurança
+    url: https://github.com/ccmelvin/chatbot-portugues-bedrock/security/advisories/new
+    about: Para reportar vulnerabilidades de segurança de forma privada

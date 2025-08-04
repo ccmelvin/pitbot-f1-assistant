@@ -1,0 +1,52 @@
+# Arquivo de regras do Amazon Q Developer para chatbot com Lex e Bedrock
+
+rules:
+  - id: lambda-pt-br-comment
+    applies_to: lambda_function
+    description: "Funções Lambda devem ter comentários explicando seu propósito em português."
+    condition: |
+      !code.includes_comment("pt-br")
+    recommendation: |
+      Adicione comentários explicando o objetivo da função em português, por exemplo:
+      "# Esta função recebe mensagens do Amazon Lex e consulta o Bedrock para gerar uma resposta."
+
+  - id: use-env-for-bedrock-model
+    applies_to: lambda_function
+    description: "O nome do modelo do Bedrock deve ser configurável via variável de ambiente."
+    condition: |
+      code.includes("InvokeModel") and !code.includes("process.env.BEDROCK_MODEL_ID")
+    recommendation: |
+      Use a variável de ambiente BEDROCK_MODEL_ID para selecionar o modelo Bedrock, e facilite troca por config.
+
+  - id: restrict-iam-policies
+    applies_to: iam_policy
+    description: "As políticas IAM devem evitar uso de wildcards (*) e restringir acesso apenas aos recursos necessários."
+    condition: |
+      policy.document.contains("*")
+    recommendation: |
+      Substitua os '*' por ARNs específicos. Aplique o princípio do menor privilégio, especialmente para acesso ao Bedrock e Lambda.
+
+  - id: enforce-pt-language-on-lex
+    applies_to: lex_bot
+    description: "O idioma do bot do Amazon Lex deve ser configurado como 'pt-BR'."
+    condition: |
+      bot.locale != "pt-BR"
+    recommendation: |
+      Configure o bot para usar o idioma pt-BR para garantir compatibilidade com o público brasileiro.
+
+  - id: secure-bedrock-prompts
+    applies_to: lambda_function
+    description: "Prompts enviados ao Bedrock devem ser validados para evitar conteúdo ofensivo ou sensível."
+    condition: |
+      code.includes("InvokeModel") and !code.includes("sanitizeInput")
+    recommendation: |
+      Crie uma função sanitizeInput() para revisar o texto antes de enviá-lo ao Bedrock, e evitar respostas inapropriadas.
+
+  - id: log-conversations-anon
+    applies_to: lambda_function
+    description: "Logs de conversas devem anonimizar dados sensíveis do usuário."
+    condition: |
+      code.includes("console.log") and code.includes("event.inputTranscript")
+    recommendation: |
+      Remova ou anonimize informações pessoais ao fazer logs. Use IDs anônimos e nunca grave nomes, CPFs ou emails.
+
